@@ -38,7 +38,7 @@ return {
           ['<leader>ot'] = { 'toggle_focus', desc = 'Toggle focus' },
           ['<leader>oq'] = { 'close', desc = 'Close windows' },
           ['<leader>os'] = { 'select_session', desc = 'Select session' },
-          ['<leader>oa'] = { 'select_agent', desc = 'Select agent' },
+          ['<leader>oa'] = { 'agent', 'select', desc = 'Select agent' },
           ['<leader>op'] = { 'configure_provider', desc = 'Configure provider' },
           ['<leader>od'] = { 'diff_open', desc = 'Open diff view' },
           ['<leader>o]'] = { 'diff_next', desc = 'Next diff' },
@@ -51,9 +51,9 @@ return {
           ['<leader>orr'] = { 'diff_restore_snapshot_file', desc = 'Restore file snapshot' },
           ['<leader>orR'] = { 'diff_restore_snapshot_all', desc = 'Restore all snapshots' },
           ['<leader>ox'] = { 'swap_position', desc = 'Swap pane position' },
-          ['<leader>opa'] = { 'permission_accept', desc = 'Accept permission' },
-          ['<leader>opA'] = { 'permission_accept_all', desc = 'Accept all permissions' },
-          ['<leader>opd'] = { 'permission_deny', desc = 'Deny permission' },
+          ['<leader>opa'] = { 'permission', 'accept', desc = 'Accept permission' },
+          ['<leader>opA'] = { 'permission', 'accept_all', desc = 'Accept all permissions' },
+          ['<leader>opd'] = { 'permission', 'deny', desc = 'Deny permission' },
         },
         input_window = {
           ['<cr>'] = { 'submit_input_prompt', mode = { 'n', 'i' }, desc = 'Submit prompt' },
@@ -66,6 +66,13 @@ return {
           ['<up>'] = { 'prev_prompt_history', mode = { 'n', 'i' }, desc = 'Previous prompt' },
           ['<down>'] = { 'next_prompt_history', mode = { 'n', 'i' }, desc = 'Next prompt' },
           ['<M-m>'] = { 'switch_mode', desc = 'Switch mode' },
+          -- Don't overwrite my keybinds
+          ['a'] = false,
+          ['A'] = false,
+          ['d'] = false,
+          ['<leader>a'] = { 'permission', 'accept', desc = 'Accept permission' },
+          ['<leader>A'] = { 'permission', 'accept_all', desc = 'Accept all permissions' },
+          ['<leader>d'] = { 'permission', 'deny', desc = 'Deny permission' },
         },
         output_window = {
           ['<esc>'] = { 'close', desc = 'Close windows' },
@@ -74,45 +81,44 @@ return {
           ['[['] = { 'prev_message', desc = 'Previous message' },
           ['<tab>'] = { 'toggle_pane', mode = { 'n', 'i' }, desc = 'Toggle pane' },
           ['i'] = { 'focus_input', 'n', desc = 'Focus input' },
-          ['<leader>oS'] = { 'select_child_session', desc = 'Select child session' },
           ['<leader>oD'] = { 'debug_message', desc = 'Debug message' },
           ['<leader>oO'] = { 'debug_output', desc = 'Debug output' },
           ['<leader>ods'] = { 'debug_session', desc = 'Debug session' },
         },
         permission = {
-          accept = 'a', -- Accept permission request once (only available when there is a pending permission request)
-          accept_all = 'A', -- Accept all (for current tool) permission request once (only available when there is a pending permission request)
-          deny = 'd', -- Deny permission request once (only available when there is a pending permission request)
+          accept = '<leader>a', -- Accept permission request once (only available when there is a pending permission request)
+          accept_all = '<leader>A', -- Accept all (for current tool) permission request once (only available when there is a pending permission request)
+          deny = '<leader>d', -- Deny permission request once (only available when there is a pending permission request)
         },
         session_picker = {
           delete_session = { '<C-d>' }, -- Delete selected session in the session picker
         },
       },
       ui = {
-        position = 'right', -- 'right' (default) or 'left'. Position of the UI split
-        input_position = 'bottom', -- 'bottom' (default) or 'top'. Position of the input window
-        window_width = 0.25, -- Width as percentage of editor width
-        input_height = 0.15, -- Input height as percentage of window height
-        display_model = true, -- Display model name on top winbar
-        display_context_size = true, -- Display context size in the footer
-        display_cost = true, -- Display cost in the footer
-        window_highlight = 'Normal:OpencodeBackground,FloatBorder:OpencodeBorder', -- Highlight group for the opencode window
+        position = 'right', -- 'right' (default) or 'left'. position of the ui split
+        input_position = 'bottom', -- 'bottom' (default) or 'top'. position of the input window
+        window_width = 0.25, -- width as percentage of editor width
+        input_height = 0.15, -- input height as percentage of window height
+        display_model = true, -- display model name on top winbar
+        display_context_size = true, -- display context size in the footer
+        display_cost = true, -- display cost in the footer
+        window_highlight = 'normal:opencodebackground,floatborder:opencodeborder', -- highlight group for the opencode window
         icons = {
-          preset = 'nerdfonts', -- 'nerdfonts' | 'text'. Choose UI icon style (default: 'nerdfonts')
-          overrides = {}, -- Optional per-key overrides, see section below
+          preset = 'nerdfonts', -- 'nerdfonts' | 'text'. choose ui icon style (default: 'nerdfonts')
+          overrides = {}, -- optional per-key overrides, see section below
         },
         output = {
           tools = {
-            show_output = true, -- Show tools output [diffs, cmd output, etc.] (default: true)
+            show_output = true, -- show tools output [diffs, cmd output, etc.] (default: true)
           },
           rendering = {
-            markdown_debounce_ms = 250, -- Debounce time for markdown rendering on new data (default: 250ms)
-            on_data_rendered = nil, -- Called when new data is rendered; set to false to disable default RenderMarkdown/Markview behavior
+            markdown_debounce_ms = 250, -- debounce time for markdown rendering on new data (default: 250ms)
+            on_data_rendered = nil, -- called when new data is rendered; set to false to disable default rendermarkdown/markview behavior
           },
         },
         input = {
           text = {
-            wrap = false, -- Wraps text inside input window
+            wrap = false, -- wraps text inside input window
           },
         },
         completion = {
@@ -146,7 +152,7 @@ return {
               '%.cache$',
             },
             max_files = 10,
-            max_display_length = 50, -- Maximum length for file path display in completion, truncates from left with "..."
+            max_display_length = 50, -- maximum length for file path display in completion, truncates from left with "..."
           },
         },
       },

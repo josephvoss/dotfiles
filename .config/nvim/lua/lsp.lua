@@ -3,7 +3,28 @@ vim.diagnostic.config({
   underline = true,
   virtual_text = true,
   severity_sort = true,
+  float = {
+    border = 'rounded', source = 'always',
+    header = '', prefix = '', focusable = false,
+  },
 })
+
+-- Auto-show diagnostic float when cursor holds on a line with diagnostics
+vim.api.nvim_create_autocmd("CursorHold", {
+  callback = function()
+    local opts = {
+      focusable = false,
+      close_events = { "BufLeave", "CursorMoved", "InsertEnter", "FocusLost" },
+      border = 'rounded',
+      source = 'always',
+      prefix = ' ',
+      scope = 'cursor',
+    }
+    vim.diagnostic.open_float(nil, opts)
+  end
+})
+-- Set updatetime for CursorHold event (used for auto-show diagnostics)
+vim.opt.updatetime = 500  -- 500ms delay before showing diagnostic
 
 -- Minimal LSP on_attach function with essential keybindings
 local on_attach = function(client, bufnr)
@@ -14,6 +35,7 @@ local on_attach = function(client, bufnr)
   vim.keymap.set('n', 'K', vim.lsp.buf.hover, vim.tbl_extend('force', opts, { desc = 'LSP: Hover documentation' }))
   vim.keymap.set('n', '[d', vim.diagnostic.goto_prev, vim.tbl_extend('force', opts, { desc = 'LSP: Previous diagnostic' }))
   vim.keymap.set('n', ']d', vim.diagnostic.goto_next, vim.tbl_extend('force', opts, { desc = 'LSP: Next diagnostic' }))
+  vim.keymap.set('n', '<leader>k', vim.diagnostic.open_float, vim.tbl_extend('force', opts, { desc = 'LSP: Show diagnostic' }))
 
   -- Optional: manual format with <leader>f
   if client.supports_method('textDocument/formatting') then
@@ -22,20 +44,19 @@ local on_attach = function(client, bufnr)
     end, vim.tbl_extend('force', opts, { desc = 'LSP: Format buffer' }))
   end
 end
+vim.lsp.config('*', {
+  on_attach = on_attach,
+})
 
 vim.lsp.config('denols', {
-    on_attach = on_attach,
-    root_markers = {"deno.json", "deno.jsonc"},
+  on_attach = on_attach,
+  root_markers = {"deno.json", "deno.jsonc"},
 })
 vim.lsp.config('ts_ls', {
-    on_attach = on_attach,
-    root_markers = {"package.json"},
-    single_file_support = false,
+  on_attach = on_attach,
+  root_markers = {"package.json"},
+  single_file_support = false,
 })
-
--- gbrowse to paste
-vim.keymap.set('n', '<leader>gb', '<cmd>:GBrowse!<cr>', { desc = 'git browse to clipboard' })
-vim.keymap.set('v', '<leader>gb', "<cmd>:'<,'>GBrowse!<cr>", { desc = 'git browse to clipboard' })
 
 --[[
 -- Setup LSPs correctly instead of using ale
@@ -63,11 +84,11 @@ vim.lsp.config("yamlls", {
 })
 
 vim.lsp.config["salt-jinja-linter"] = {
-    on_attach = on_attach,
-    filetypes = { 'sls' },
-    cmd = { '/Users/jvoss/.local/bin/salt-jinja-linter', 'language-server' },
---    root_markers = { '.git' },
-    settings = {},
+  on_attach = on_attach,
+  filetypes = { 'sls' },
+  cmd = { '/Users/jvoss/.local/bin/salt-jinja-linter', 'language-server' },
+--  root_markers = { '.git' },
+  settings = {},
 }
 
 vim.lsp.enable("salt-jinja-linter")
