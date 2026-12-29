@@ -82,13 +82,3 @@ vim.lsp.config("yamlls", {
   on_attach = on_attach,
   settings = { yaml = { keyOrdering = false } }
 })
-
-vim.lsp.config["salt-jinja-linter"] = {
-  on_attach = on_attach,
-  filetypes = { 'sls' },
-  cmd = { '/Users/jvoss/.local/bin/salt-jinja-linter', 'language-server' },
---  root_markers = { '.git' },
-  settings = {},
-}
-
-vim.lsp.enable("salt-jinja-linter")

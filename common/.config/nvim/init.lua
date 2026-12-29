@@ -58,3 +58,6 @@ vim.cmd [[
 
 -- local LSP configs in a different file
 require("lsp")
+
+vim.filetype.add({ extension = { jinja2 = "jinja" } })
+vim.opt.sessionoptions:append("globals")

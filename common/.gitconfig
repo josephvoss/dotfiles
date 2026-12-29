@@ -15,5 +15,12 @@
   hooksPath = ~/.config/git_template/hooks/
 [push]
   default = simple
+[pull]
+  ff = only
 [init]
   templatedir = ~/.config/git_template
+  defaultBranch = main
+[diff]
+  algorithm = histogram
+  colorMoved = plain
+  mnemonicPrefix = true
